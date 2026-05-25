@@ -8,7 +8,7 @@ WORKDIR /var/www
 ####################BASE INSTALL####################
 ARG COMPOSER_VERSION=''
 
-RUN apt-get update && apt-get install -y curl wget openssh-client git libzip-dev libgd-dev libfreetype6 libmcrypt-dev zip supervisor
+RUN apt-get update && apt-get install -y curl wget openssh-client git libzip-dev libpng-dev libgd-dev libfreetype6-dev libmcrypt-dev libjpeg62-turbo-dev libwebp-dev zip supervisor
 
 RUN if [ -n "${COMPOSER_VERSION}" ]; then COMPOSER_VERSION="--version=${COMPOSER_VERSION}";fi;\
  curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/bin/ --filename=composer ${COMPOSER_VERSION}
@@ -41,7 +41,8 @@ RUN if [ "${PHP_VERSION%.*}" = "7.4" ];then \
 
 ###############endregion###############
 
-RUN docker-php-ext-install zip gd
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install zip gd
 
 COPY php.ini                       $PHP_INI_DIR/php.ini
 COPY php-fpm.d                     $PHP_INI_DIR/pool.d/
